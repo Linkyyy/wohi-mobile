@@ -2,8 +2,9 @@ name: Build Wohi iOS
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'android/**', 'artwork/**']
+    paths-ignore: ['**.md', 'android/**', 'artwork/**', '.github/workflows/**']
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -29,6 +30,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
       - name: Launch in an iPhone simulator
+        if: startsWith(github.ref, 'refs/heads/')
         run: |
           set -euo pipefail
           udid=$(xcrun simctl list devices available -j | node -e '
@@ -45,6 +47,7 @@ jobs:
           xcrun simctl io "$udid" screenshot dist/ios-home.png
           xcrun simctl terminate "$udid" cloud.applicat.wohi
       - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/heads/')
         with:
           name: iOS-home
           path: dist/ios-home.png

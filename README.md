@@ -44,3 +44,9 @@ cd android
 ## 来源
 
 本项目基于 [Wohi 网页版 a3b14ab](https://github.com/Linkyyy/woji/tree/a3b14ab62cd50f41fa3b53be82098143fba59225)。数据、例句、语音和音调的来源、署名与许可见[英语](offline/data/SOURCES-English.md)及[日语](offline/data/SOURCES-Japanese.md)，也可在应用的「设置 → 离线词库来源与许可」中查阅。字体许可见 [Source Serif 4](web/assets/LICENSE-SourceSerif4.txt)。
+
+## 测试版发布
+
+GitHub Actions 在主分支的应用代码变更后构建 iOS，并在 iPhone 模拟器上启动应用。推送 `v*` 版本标签时，会在独立的 Linux 和 macOS 环境生成三个安装包，核对签名、归档结构和两端的离线引擎，再上传至 GitHub Release 草稿。公开发布前请确认发布说明及校验值。
+
+每次在全新的构建机上生成 Android 调试包时，签名可能改变，导致无法覆盖安装。请先在生词本导出 JSON 备份，再卸载旧测试包，安装后导入。正式分发需使用长期保存的自有密钥。

@@ -1,0 +1,84 @@
+name: Prepare mobile release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build && npx cap sync android
+      - run: ./gradlew --no-daemon assembleDebug
+        working-directory: android
+      - name: Check APK signature and assets
+        run: |
+          set -euo pipefail
+          mkdir dist
+          version=$(node -p 'require("./package.json").version')
+          apk="dist/Wohi-android-$version-debug.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$apk"
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          unzip -tq "$apk"
+          unzip -q "$apk" 'assets/public/*' -d extracted
+          diff -qr android/app/src/main/assets/public extracted/assets/public
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wohi-Android
+          path: dist/*.apk
+          if-no-files-found: error
+          compression-level: 0
+
+  ios:
+    uses: ./.github/workflows/ios.yml
+
+  draft:
+    runs-on: ubuntu-latest
+    needs: [android, ios]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Wohi-*
+          merge-multiple: true
+          path: dist
+      - name: Check packages and attach files to a draft
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          apk=$(ls Wohi-android-*-debug.apk)
+          ipa=Wohi-ios-unsigned.ipa
+          sim=Wohi-ios-simulator.zip
+          unzip -tq "$ipa"
+          unzip -tq "$sim"
+          for item in offline/manifest.json offline/engine.js native.js app.js; do
+            unzip -p "$apk" "assets/public/$item" > "$RUNNER_TEMP/check"
+            unzip -p "$ipa" "Payload/App.app/public/$item" | cmp - "$RUNNER_TEMP/check"
+            unzip -p "$sim" "App.app/public/$item" | cmp - "$RUNNER_TEMP/check"
+          done
+          sha256sum "$apk" "$ipa" "$sim" | tee SHA256SUMS.txt
+          cat SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --draft --prerelease --verify-tag --title "Wohi $GITHUB_REF_NAME" --generate-notes
+          fi
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft -q .isDraft)" = true
+          gh release upload "$GITHUB_REF_NAME" "$apk" "$ipa" "$sim" SHA256SUMS.txt
