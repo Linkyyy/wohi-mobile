@@ -1,0 +1,30 @@
+name: Build Wohi iOS
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'android/**', 'artwork/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build && npx cap sync ios
+      - run: bash scripts/ios-build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wohi-iOS
+          path: dist/Wohi-ios-*
+          if-no-files-found: error
+          compression-level: 0
