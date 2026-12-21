@@ -1,0 +1,7 @@
+{
+  "appId": "cloud.applicat.wohi",
+  "appName": "Wohi",
+  "webDir": "www",
+  "ios": {"contentInset":"never"},
+  "android": {"allowMixedContent":false}
+}

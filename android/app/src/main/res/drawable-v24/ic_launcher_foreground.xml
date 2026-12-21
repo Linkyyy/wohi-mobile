@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wohi monogram. Run artwork/generate.sh to rebuild the PNG assets. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M27 37 H44 V39.6 L41.1 40 Q39.5 40.2 40.1 41.8 L46.1 60.5 L51.7 43.5 L51 41.6 Q50.6 40.2 49.4 40 L46.5 39.6 V37 H63.5 V39.6 L60.4 40 Q58.9 40.2 59.4 41.8 L65.4 60.5 L71 42 Q71.5 40.5 69.7 40.2 L66.5 39.6 V37 H81 V39.6 L78.2 40.2 Q76 40.6 75.3 42.6 L66.2 69 H61.6 L53.6 48 L46.7 69 H41.8 L32.4 42 Q31.8 40.2 30 40 L27 39.6 Z M51.5 61 H56.5 V72 L54 70 L51.5 72 Z" />
+</vector>
