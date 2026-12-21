@@ -28,3 +28,24 @@ jobs:
           path: dist/Wohi-ios-*
           if-no-files-found: error
           compression-level: 0
+      - name: Launch in an iPhone simulator
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl list devices available -j | node -e '
+            const devices = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
+            const phone = Object.values(devices).flat().find(d => d.isAvailable && d.name.startsWith("iPhone"));
+            if (!phone) throw new Error("An iPhone runtime must be installed");
+            console.log(phone.udid);
+          ')
+          xcrun simctl bootstatus "$udid" -b
+          ditto -x -k dist/Wohi-ios-simulator.zip dist/simulator
+          xcrun simctl install "$udid" dist/simulator/App.app
+          xcrun simctl launch "$udid" cloud.applicat.wohi
+          sleep 12
+          xcrun simctl io "$udid" screenshot dist/ios-home.png
+          xcrun simctl terminate "$udid" cloud.applicat.wohi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iOS-home
+          path: dist/ios-home.png
+          if-no-files-found: error

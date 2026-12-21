@@ -92,7 +92,7 @@ function toast(message) {
 }
 
 function favoriteToast(message) {
-  toast(storageProblem ? message + '。浏览器存储不可用，本次更改仅保留在当前会话。' : message);
+  toast(storageProblem ? message + '。本机存储不可用，本次更改仅保留在当前会话。' : message);
 }
 
 function updateNav() {
@@ -817,7 +817,7 @@ function speak(text, selectedLanguage, onError, clip, button) {
 
 function speakOutsideCatalog(text, locale, onError) {
   if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-    onError('当前浏览器不支持语音播放。');
+    onError('当前设备不支持语音播放。');
     return;
   }
   const utterance = new SpeechSynthesisUtterance(text);
@@ -833,7 +833,7 @@ function speakOutsideCatalog(text, locale, onError) {
   utterance.lang = voice?.lang ?? preferredVoice;
   utterance.rate = 0.9;
   utterance.onerror = event => {
-    if (!['canceled', 'interrupted'].includes(event.error)) onError(`发音暂时不可用，请检查浏览器的${label}语音设置。`);
+    if (!['canceled', 'interrupted'].includes(event.error)) onError(`发音暂时不可用，请检查设备的${label}语音设置。`);
   };
   playUtterance(utterance);
 }
@@ -1110,7 +1110,7 @@ $('palette-options').insertAdjacentHTML('beforeend', themes.palettes.map(palette
 document.addEventListener('woji-theme-change', syncPaletteOptions);
 settings.addEventListener('change', event => {
   if (!event.target.matches('input[name="palette"]')) return;
-  if (!themes.choose(event.target.value)) toast('配色已应用。浏览器存储不可用，本次选择仅保留在当前会话。');
+  if (!themes.choose(event.target.value)) toast('配色已应用。本机存储不可用，本次选择仅保留在当前会话。');
 });
 renderRoute();
 

@@ -11,7 +11,7 @@ Wohi 是英汉、日汉双语词典。Android 和 iOS 使用 Capacitor 8 打包�
 
 ## 安装
 
-Android 7.0 及以上请使用较新的 Android System WebView。测试 APK 使用调试签名，可以直接安装。发布到应用商店或长期维护更新时，请使用自己妥善保管的正式签名密钥。
+Android 7.0 及以上需要 Android System WebView 100 或更新版本。测试 APK 使用调试签名，可以直接安装。发布到应用商店或长期维护更新时，请使用自己妥善保管的正式签名密钥。
 
 iOS 和 iPadOS 支持 15.4 及以上。模拟器包适用于 Mac 上的 Xcode 模拟器。未签名 IPA 不能直接安装到 iPhone 或 iPad，真机安装请参照 [Xcode 签名步骤](docs/ios.md)。
 

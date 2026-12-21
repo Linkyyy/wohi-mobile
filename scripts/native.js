@@ -11,7 +11,9 @@ export async function request(url, options) {
   const { method = 'GET', headers = {}, body } = options;
   const response = await CapacitorHttp.request({
     url, method, headers, data: body ? JSON.parse(body) : undefined,
-    connectTimeout: 8000, readTimeout: 30000, disableRedirects: true,
+    // URLSession uses connectTimeout for the entire request, including online lookups.
+    connectTimeout: Capacitor.getPlatform() === 'ios' ? 30000 : 8000,
+    readTimeout: 30000, disableRedirects: true,
     responseType: method === 'HEAD' ? 'text' : 'json'
   });
   const empty = method === 'HEAD' || [204, 205, 304].includes(response.status);

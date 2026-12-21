@@ -30,7 +30,7 @@ export function playSpeech(text, language, onError, button, outsideCatalog) {
 function playAudio(url, onError, button, outsideCatalog) {
   stopVoice();
   if (typeof Audio !== 'function') {
-    onError('当前浏览器不支持音频播放。');
+    onError('当前设备不支持音频播放。');
     return;
   }
   const player = new Audio(url);

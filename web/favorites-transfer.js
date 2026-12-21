@@ -1,6 +1,5 @@
 import { favoriteTable, makeFavoritesFile, readFavoritesFile, selectFavorites } from './favorites-files.js';
 import { escapeHtml, icon } from './ui.js';
-
 import { native, shareBackup } from './native.js';
 
 async function download(blob, extension) {

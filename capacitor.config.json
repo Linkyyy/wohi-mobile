@@ -2,6 +2,17 @@
   "appId": "cloud.applicat.wohi",
   "appName": "Wohi",
   "webDir": "www",
-  "ios": {"contentInset":"never"},
-  "android": {"allowMixedContent":false}
+  "loggingBehavior": "none",
+  "ios": {
+    "contentInset": "never",
+    "webContentsDebuggingEnabled": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false,
+    "minWebViewVersion": 100
+  },
+  "server": {
+    "errorPath": "startup-error.html"
+  }
 }
